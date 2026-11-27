@@ -1,0 +1,16 @@
+name: Verify developer preview
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-validation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify package and rename provenance
+        run: python3 tools/verify-package.py
+      - name: Exercise host memory and profile fixtures
+        run: python3 tests/run.py

@@ -1,0 +1,11 @@
+{
+  "profiles": [
+    {
+      "version": "0.0.47",
+      "uuid": "711C3CE5-C9AE-5311-AFFC-4E6AE247F529",
+      "sha256": "281e42700bf1321793856798d243f101c43daf95ade762255e025ffd8ede4f79",
+      "hardware": "Framework Laptop 13 Pro, Arc B390, PCI 8086:B082",
+      "qualification": "Original Trace-named 0.6.0 tested in Attempts 184 and 185. Fix-named rebuild awaits a hardware capture."
+    }
+  ]
+}

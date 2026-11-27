@@ -1,0 +1,33 @@
+{
+  "substitutions": [
+    [
+      "XeGfxUserptrTrace",
+      "XeGfxUserptrFix"
+    ],
+    [
+      "XeUserptr",
+      "XeUserptrFix"
+    ],
+    [
+      "xeuserptrdbg",
+      "xeuserptrfixdbg"
+    ],
+    [
+      "xeuserptroff",
+      "xeuserptrfixoff"
+    ]
+  ],
+  "tested_source_sha256": {
+    "Info.plist": "3874b5df50f9525cb2a3024814d54d5050a6f78e112a759a7c2849c7198fb09e",
+    "src/abi_checks.hpp": "aa8efdcd7f31124420c8ca0e09ff3d6dc010314ed181f0c25f7a24eb7287b48e",
+    "src/dma_probe.hpp": "4b25b17377deff50c90f0d1c36424e3abb8c59c74c4b6bc3c0f9030a16efaac5",
+    "src/flat_sg.hpp": "f99ee36af1dcc4426505118bca8395023d0068f5ad7fa246496491dbf389a23d",
+    "src/import_policy.hpp": "d84819db65aa22e66b40f734964e7c3869d76f1e9720fc6c925fd1dc70f9bd2b",
+    "src/kern_start.cpp": "19915741129281ab7341b44574c40f2cf9f7d26df4a4e5a7b34502d2df26f212",
+    "src/kern_userptr.cpp": "bbe5a605a0739baac3bc08f8851c9cd19c5ec378b85d9368bbe4b846dbfa97e6",
+    "src/supported_profiles.hpp": "1c664b639287d53ac656eb058be98d82cb5183a31ea6370fc129541506cc554d",
+    "src/userptr_mapping.hpp": "40bb379ee8008f3f4a64c7d1ffc84df0e870ed5f15ceb5d31a4d45c03f989e95",
+    "src/wire_probe.hpp": "bc56caf4d63e488dfe48c8ac3485ff74aeba13f7ff702400538e8ed8013c839c"
+  },
+  "scope": "Product/module/start names, diagnostic prefix and off/debug arguments only. Core guards, mapping and lifetime behavior preserved."
+}

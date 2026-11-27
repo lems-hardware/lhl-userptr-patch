@@ -1,0 +1,62 @@
+[
+  {
+    "attempt": 184,
+    "archive_sha256": "37ee0a85f4c724b688c6667386fc62028e06c740abe84b8dec956f9d00688242",
+    "manual_result": "all working",
+    "imports": 39,
+    "checked_payload_per_direction": 28057600,
+    "checked_original_guards": 319488,
+    "kernel_peak_active_mappings": 32,
+    "kernel_final_active_mappings": 0,
+    "page_holds_released": 6928,
+    "successful_logged_binds": 93,
+    "stage_results": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "collections_unchanged": true,
+    "limits": [
+      "Largest actual import 22,126,592 bytes, not 64 MiB",
+      "32 small mappings in one process, not 32 desktop-sized surfaces or multi-client concurrency",
+      "No quota exhaustion, HMM invalidation, process-exit races or cross-process sharing qualification",
+      "Data checks ran on hardware, successful raw GPU buffers were not archived",
+      "No full-resolution drawable, WindowServer integration or throughput/endurance qualification"
+    ]
+  },
+  {
+    "attempt": 185,
+    "archive_sha256": "ce2c26bdc16b77626775f95e96e25a796c0cdbd47677ef5dafddd7a8159bea49",
+    "manual_result": "all working",
+    "imports": 52,
+    "checked_payload_per_direction": 425984,
+    "checked_original_guards": 425984,
+    "kernel_peak_active_mappings": 32,
+    "kernel_final_active_mappings": 0,
+    "page_holds_released": 208,
+    "successful_logged_binds": 138,
+    "stage_results": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "collections_unchanged": true,
+    "limits": [
+      "Small independent allocations, not shared IOSurface IPC or foreign-pointer refusal",
+      "Client 3 exits only after GPU completion, not while GPU work is pending",
+      "Global lock remains and lock contention is not directly measured",
+      "No HMM invalidation, address replacement, maximum quota or long-duration qualification",
+      "Successful raw GPU buffers were not archived"
+    ]
+  }
+]
