@@ -43,3 +43,31 @@ with zipfile.ZipFile(p/'source/XeGfxUserptrFix-0.6.0-source.zip') as z:
  for n in z.namelist():assert z.read(n)==(p/n).read_bytes()
 print('PASS: complete manifest, two Mach-O identities, exact rename-only source comparison, unchanged ABI/profile guards, OpenCore entry and three archives.')
 print('Original artifact hardware-tested in Attempts 184/185. Renamed build hardware capture pending.')
+
+# Independently verify the later exact hardware-tested identity and archive contents.
+latest=p/'provenance/trace-0.6.3'
+identity=json.loads((latest/'identity.json').read_text())
+bundle=latest/'XeGfxUserptrTrace.kext/Contents'
+info=plistlib.loads((bundle/'Info.plist').read_bytes())
+code=(bundle/'MacOS/XeGfxUserptrTrace').read_bytes()
+assert info['CFBundleVersion']==identity['version']=='0.6.3'
+assert info['CFBundleIdentifier']=='org.lems-hardware.XeGfxUserptrTrace'
+assert hashlib.sha256(code).hexdigest()==identity['sha256']=='459565b4733105a084975e53bdde85aff715904fdddbf1b4f28450b334d4ef4a'
+assert struct.unpack_from('<IIII',code)[:2]==(0xfeedfacf,0x01000007)
+assert struct.unpack_from('<I',code,12)[0]==11
+pos=32; ids=[]
+for _ in range(struct.unpack_from('<I',code,16)[0]):
+ cmd,size=struct.unpack_from('<II',code,pos)
+ assert size>=8 and pos+size<=len(code)
+ if cmd==0x1b:
+  assert size==24
+  ids.append(str(uuid.UUID(bytes=code[pos+8:pos+24])).upper())
+ pos+=size
+assert ids==[identity['uuid']]==['B49E767B-6527-3C40-B12C-035863E26F8B']
+for archive,root in [('XeGfxUserptrTrace-0.6.3-tested.zip','XeGfxUserptrTrace.kext'),('XeGfxUserptrTrace-0.6.3-source.zip','source')]:
+ with zipfile.ZipFile(latest/archive) as z:
+  names=z.namelist()
+  expected={f.relative_to(latest).as_posix() for f in (latest/root).rglob('*') if f.is_file()}
+  assert len(names)==len(set(names)) and set(names)==expected
+  for name in names: assert z.read(name)==(latest/name).read_bytes()
+print('PASS: later Trace 0.6.3 exact tested hash, Mach-O UUID/version and source/binary archives. Pending-work teardown remains unqualified.')

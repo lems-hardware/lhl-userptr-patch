@@ -16,6 +16,10 @@ All 52 imports passed data/guard checks, with 425984 useful bytes per direction 
 
 Both captures ended with the core idle, NMXAccel active and installed collection hashes unchanged. Original capture digests and summary records are in provenance/hardware-captures.json. Raw archives remain in the private investigation. Successful raw GPU buffers were not archived, so later analysis checks reports and kernel accounting rather than independently rereading every GPU output.
 
-## Remaining qualification
+## Later evidence
+
+[Qualification through Attempt 200](qualification-through-200.md) supersedes the original next-target list below. Shared-surface IPC, budget boundaries and injected allocation-return failure recovery have since passed bounded tests. Clean pending-work teardown remains unresolved after an engine reset.
+
+## Original remaining qualification
 
 These bounded results do not qualify the configured 64 MiB import maximum, every budget ceiling, sustained contention or exhaustive Metal support. Shared-surface IPC, budget exhaustion, allocation-failure recovery and termination with outstanding GPU work remain explicit next targets. Address replacement and full HMM invalidation also remain unresolved. CI fixtures and the renamed build are separate from these observations.

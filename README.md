@@ -13,7 +13,11 @@ The developer preview is **0.6.0**. Its memory implementation passed **Attempts 
 | Plugin | XeGfxUserptrFix 0.6.0, org.lems-hardware.XeGfxUserptrFix |
 | Dependencies | Lilu and the exact supported XeGfx core |
 
-## Current Progress
+## Later hardware results
+
+The tested Trace implementation reached **0.6.3**. [Source, exact tested bundle and archives](provenance/trace-0.6.3/) are preserved with its original identity. [Qualification through Attempt 200](docs/qualification-through-200.md) covers shared-surface IPC, native-task quota correction, budget exhaustion and allocation-failure recovery. Pending-work termination caused an engine reset in Attempt 198, and the separate WindowServer trial ended in a watchdog panic in Attempt 200. Clean pending-work retirement and accelerated compositing remain unqualified. The Fix 0.6.0 preview below is unchanged.
+
+## Original preview qualification
 
 | Component | Status | Notes |
 | --- | --- | --- |
@@ -32,6 +36,8 @@ The selected core's xe_hmm_userptr_populate_range returns unsupported, while its
 Each import owns a page vector and flat scatter/gather table with matching allocations and frees. A global sleeping lock protects registry operations. Pages remain held through DMA unmap until final VMA retirement. Changed notifier sequences are refused.
 
 Admission limits are 64 MiB per import, 128 MiB per owner and 256 MiB globally, with 64 records per owner and 256 globally. These are policy ceilings. Hardware captures do not reach every ceiling. Wired-page lifetime and sequence refusal do not implement full Linux HMM invalidation.
+
+For later results, see [qualification through 200](docs/qualification-through-200.md). The following original-preview findings describe Attempts 184-185.
 
 See the [technical findings](docs/findings.md), [hardware verification](docs/hardware-verification.md) and broader [platform investigation](https://github.com/lems-hardware/lhl-hackintosh-docs).
 

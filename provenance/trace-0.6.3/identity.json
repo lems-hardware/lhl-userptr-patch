@@ -1,0 +1,14 @@
+{
+  "version": "0.6.3",
+  "product": "XeGfxUserptrTrace",
+  "uuid": "B49E767B-6527-3C40-B12C-035863E26F8B",
+  "sha256": "459565b4733105a084975e53bdde85aff715904fdddbf1b4f28450b334d4ef4a",
+  "source_attempt": 197,
+  "qualified": "Bounded shared-surface, quota and injected allocation-return failure workloads",
+  "limitations": [
+    "Pending-work termination triggered engine reset in Attempt 198",
+    "General HMM invalidation and sustained lock contention unqualified",
+    "No accelerated WindowServer qualification"
+  ],
+  "source_builder": "Exact investigation build script retained. Requires original Investigation directory layout and pinned external SDK, Lilu and toolchain. No standalone rebuild claim."
+}
