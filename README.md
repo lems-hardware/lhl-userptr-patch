@@ -1,48 +1,8 @@
 ## lhl-userptr-patch
 
-This repository contains my **XeGfxUserptrTrace 0.6.3** Lilu plugin for the Framework Laptop 13 Pro graphics investigation. It supplies the missing wired userptr population and cleanup path in one explicitly identified XeGfx executable. The published bundle retains its exact hardware-tested name, identifier and UUID.
+This repository contains my standalone **XeGfxUserptrTrace** Lilu plugin for the Framework Laptop 13 Pro graphics investigation. It implements the missing wired userptr population and cleanup path in one explicitly identified XeGfx 0.0.47 executable.
 
-The current build includes native-task ownership accounting, dynamic mapping storage, byte/record budgets and a default-off allocation-failure diagnostic. Bounded hardware tests cover shared surfaces, quota refusal/recovery and allocation-failure unwind. **Clean pending-work retirement remains unresolved:** Attempt 198 required an engine reset after process termination.
-
-## Contents
-
-- [Current qualification](#current-qualification)
-- [Download and identity](#download-and-identity)
-- [Supported configuration](#supported-configuration)
-- [Installation and verification](#installation-and-verification)
-- [Mapping and lifetime model](#mapping-and-lifetime-model)
-- [Source and documentation](#source-and-documentation)
-- [License](#license)
-- [Credits](#credits)
-
-## Current Qualification
-
-| Area | Confirmed evidence | Boundary |
-| --- | --- | --- |
-| Shared surfaces | Producer/consumer IOSurface imports and surviving-consumer checks passed, with broker retirement in Attempt 189. | GPU work completed before producer exit. |
-| Ownership | Retained native-task identities corrected cross-process quota aliasing. | General address replacement and HMM invalidation remain unqualified. |
-| Admission budgets | Per-import, per-owner and global byte/record refusal, reuse and recovery passed bounded tests. | Not sustained contention or physical memory pressure. |
-| Failure unwind | Attempt 197 exercised allocation-return failures at four construction sites, zero-resource unwind and successful retries using the current build. | One-page diagnostic cases. |
-| Pending-work process exit | Accounting retired and a later GPU store recovered in Attempt 198. | Engine reset and timeout diagnostics prevent a clean teardown qualification. |
-| Desktop integration | Later application rendering results are recorded in the platform investigation. | No accelerated WindowServer qualification or general application compatibility claim. |
-
-Earlier rows describe the implementation's qualification history across revisions. The exact current artifact comes from Attempt 197 and was also exercised in Attempt 198. See [qualification through Attempt 200](docs/qualification-through-200.md) for the individual controls, failed runs and limits. Later compositor findings belong to the [platform graphics evidence](https://github.com/lems-hardware/lhl-hackintosh-docs/blob/main/logs/graphics-evidence.md), rather than being attributed to userptr alone.
-
-## Download and Identity
-
-- [Hardware-tested bundle ZIP](provenance/trace-0.6.3/XeGfxUserptrTrace-0.6.3-tested.zip)
-- [Exact bundle](provenance/trace-0.6.3/XeGfxUserptrTrace.kext)
-- [Matching source ZIP](provenance/trace-0.6.3/XeGfxUserptrTrace-0.6.3-source.zip) and [source tree](provenance/trace-0.6.3/source/)
-- [Identity record](provenance/trace-0.6.3/identity.json) and [SHA256SUMS](SHA256SUMS)
-
-| Field | Current artifact |
-| --- | --- |
-| Product | XeGfxUserptrTrace 0.6.3 |
-| Bundle identifier | org.lems-hardware.XeGfxUserptrTrace |
-| Mach-O UUID | B49E767B-6527-3C40-B12C-035863E26F8B |
-| Executable SHA-256 | 459565b4733105a084975e53bdde85aff715904fdddbf1b4f28450b334d4ef4a |
-
-## Supported Configuration
+The current developer preview is **0.6.3**, retaining its hardware-tested **XeGfxUserptrTrace** identity. It includes native-task ownership accounting, dynamic mapping storage, admission budgets and a default-off allocation-failure diagnostic. Attempt 197 verified the current build's failure unwind and retry paths. Clean pending-work retirement remains unresolved after an engine reset in Attempt 198.
 
 | Component | Tested configuration |
 | --- | --- |
@@ -50,17 +10,45 @@ Earlier rows describe the implementation's qualification history across revision
 | Graphics | Intel Arc B390, Panther Lake Xe3, PCI 8086:B082 |
 | System | macOS Sequoia 15.8.3, build 24H241, Darwin 24.6.0, x86_64 |
 | Bootloader | OpenCore DEBUG 1.0.8 |
+| Plugin | XeGfxUserptrTrace 0.6.3, org.lems-hardware.XeGfxUserptrTrace |
 | Dependencies | Lilu and the exact supported XeGfx core |
-| Supported core UUID | 711C3CE5-C9AE-5311-AFFC-4E6AE247F529 |
-| Supported core SHA-256 | 281e42700bf1321793856798d243f101c43daf95ade762255e025ffd8ede4f79 |
 
-The core reports version 0.0.47. Matching a version string alone is insufficient. Preserve the UUID, byte signatures and ABI checks in the published source.
+## Current Progress
 
-## Installation and Verification
+| Component | Status | Notes |
+| --- | --- | --- |
+| Large import | Verified in bounded tests | Attempt 184 passed a 22126592-byte import with 22118400 useful bytes and two page guards. |
+| Mapping capacity | Verified in bounded tests | Kernel traces confirmed 32 active mappings in one process, then across two independent clients. |
+| Shared surfaces and retirement | Verified after completed GPU work | Shared IOSurface producer/consumer checks and broker retirement passed in Attempt 189. |
+| Ownership and budgets | Verified in bounded tests | Native-task accounting corrected cross-process quota aliasing. Per-owner and global byte/record refusal, reuse and recovery passed. |
+| Allocation-failure recovery | Verified with the current build | Attempt 197 passed four construction-site failure returns, zero-resource unwind and identical retries. |
+| Pending-work process exit | Recovery observed, clean teardown unqualified | Attempt 198 retired accounting and recovered a later GPU store, but produced an engine reset and timeout diagnostics. |
+| Invalidation and sustained concurrency | Open work | General HMM invalidation, address replacement, physical memory pressure and sustained lock contention remain unqualified. |
 
-For an existing supported experimental setup, preserve a working EFI. Use the bundle linked above and keep only one userptr implementation enabled. Place it after Lilu and before XeGfx, preserving the ordering of other required plugins.
+These results span the implementation's qualification history across revisions. The exact current bundle comes from Attempt 197 and was also exercised in Attempt 198. The [qualification record](docs/qualification-through-200.md) preserves the individual tests and limits.
 
-| OpenCore field | Value |
+## What It Fixes
+
+The selected core's xe_hmm_userptr_populate_range returns unsupported, while its userptr unmap and SG-free helpers are stubs. The plugin supplies an owner-checked wired-page mapping, DMA setup and lifetime cleanup. It retains the original VM-bind call and installs cleanup hooks before enabling population.
+
+Each import owns a dynamically allocated page vector and flat scatter/gather table with matching allocations and frees. A global sleeping lock protects registry operations. Ownership uses retained native-task identity, correcting the earlier compatibility-task alias. Pages remain held through DMA unmap until final VMA retirement. Changed notifier sequences are refused, while safe private-backing retirement with GPU work pending remains unqualified.
+
+Admission limits are 64 MiB per import, 128 MiB per owner and 256 MiB globally, with 64 records per owner and 256 globally. Bounded hardware tests exercised these ceilings with refusal, release and recovery checks. Wired-page lifetime and sequence refusal do not implement full Linux HMM invalidation.
+
+See the [current qualification](docs/qualification-through-200.md) and broader [platform investigation](https://github.com/lems-hardware/lhl-hackintosh-docs). Earlier findings remain in the [documentation archive](docs/).
+
+## Developer Preview
+
+Download [XeGfxUserptrTrace-0.6.3-tested.zip](provenance/trace-0.6.3/XeGfxUserptrTrace-0.6.3-tested.zip) or browse the [exact tested bundle](provenance/trace-0.6.3/XeGfxUserptrTrace.kext). Its identifier, UUID and executable digest are recorded in [the current identity record](provenance/trace-0.6.3/identity.json). Verify with [SHA256SUMS](SHA256SUMS).
+
+```sh
+python3 tools/verify-package.py
+python3 check-core.py /path/to/XeGfx.kext/Contents/MacOS/XeGfx
+```
+
+For an existing supported experimental setup, preserve a working EFI. Use XeGfxUserptrTrace.kext from the current download and the Kernel/Add values below. Keep one implementation enabled. Place it after Lilu and before XeGfx, preserving other required plugin ordering.
+
+| OpenCore field | Preview value |
 | --- | --- |
 | Arch | x86_64 |
 | BundlePath | XeGfxUserptrTrace.kext |
@@ -68,36 +56,19 @@ For an existing supported experimental setup, preserve a working EFI. Use the bu
 | PlistPath | Contents/Info.plist |
 | MinKernel / MaxKernel | 24.6.0 / 24.6.0 |
 
-Validate the complete EFI with its matching validator and boot fresh. No enabling argument is required. `-xeuserptroff` disables this build and `-xeuserptrdbg` enables Lilu debug logging. Verify the loaded identity against the record above and check the mapping hook marker:
+No enabling argument is required. `-xeuserptroff` disables this build and `-xeuserptrdbg` enables Lilu debug logging. Validate the complete EFI with its matching validator, then boot fresh. Confirm the hook marker before qualification:
 
 ```sh
-sudo dmesg | grep -F 'USERPTR_MAPPING_INSTALLED version=0.6.3'
+sudo dmesg | grep -F 'USERPTR_MAPPING_INSTALLED version=0.6.3 original_bind_preserved=1 dynamic_storage=1 flat_sg=1 budgets=1'
 ```
 
-The full marker also reports original-bind preservation, dynamic storage, flat SG tables, budgets, native accounting, retained task references and allocation-failure support. A hook marker establishes installation of the route, not workload completion. Do not ignore a profile or signature refusal. Fault injection remains off unless deliberately armed for a diagnostic.
+Also check the loaded identifier and UUID against [the current identity record](provenance/trace-0.6.3/identity.json). The allocation-failure control remains off unless deliberately armed for a diagnostic. Preserve profile and signature refusals. Metal discovery, display takeover and WindowServer integration require their own work.
 
-## Mapping and Lifetime Model
+## Source and Verification
 
-The selected core's xe_hmm_userptr_populate_range returns unsupported, while its userptr unmap and SG-free helpers are stubs. The plugin supplies owner-checked wired pages, DMA setup and cleanup, while preserving the original VM-bind call. Cleanup hooks are installed before population is enabled.
+The [matching source archive](provenance/trace-0.6.3/XeGfxUserptrTrace-0.6.3-source.zip) and [source tree](provenance/trace-0.6.3/source/) are included with the tested binary. The builder requires the original Investigation directory layout and pinned external SDK, Lilu and toolchain, so it is not presented as a self-contained rebuild recipe. Original identities and historical packages remain under [provenance](provenance/).
 
-Each import owns a dynamically allocated page vector and flat scatter/gather table with matching allocation/free paths. A global sleeping lock protects the registry. Ownership uses retained native-task identity, rather than the compatibility-task representation that aliased independent processes. Changed notifier sequences are refused. Wired-page lifetime and sequence refusal do not implement full Linux HMM invalidation.
-
-Admission limits are 64 MiB per import, 128 MiB per owner and 256 MiB globally, with 64 records per owner and 256 globally. These ceilings passed bounded refusal/reuse tests across the implementation's history. General invalidation, address replacement, sustained lock contention, physical-memory-pressure failures and clean pending-work backing retirement remain open.
-
-## Source and Documentation
-
-The [current source](provenance/trace-0.6.3/source/) includes the exact investigation builder. It requires the original Investigation directory layout and pinned external SDK, Lilu and toolchain. It is not presented as a self-contained rebuild recipe. The [identity record](provenance/trace-0.6.3/identity.json) records that boundary.
-
-Run repository integrity checks with:
-
-```sh
-python3 tools/verify-package.py
-python3 tests/run.py
-```
-
-The verifier checks the current artifact's version, executable digest, Mach-O UUID and source/binary archives, alongside retained historical package provenance. GitHub Actions also exercises host SG, resource-lifecycle, budget and profile fixtures. Host tests do not boot macOS or qualify new hardware behavior.
-
-Historical package, rename and early qualification records remain under [provenance](provenance/) and [docs](docs/). The [main platform investigation](https://github.com/lems-hardware/lhl-hackintosh-docs) records the ongoing Metal and display work.
+GitHub Actions verifies file/archive integrity, the exact current artifact and retained historical provenance, plus host SG, resource-lifecycle, budget and profile fixtures. CI does not boot macOS or qualify a new kext on hardware.
 
 ## License
 
